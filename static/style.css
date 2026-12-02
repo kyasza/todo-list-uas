@@ -1,0 +1,143 @@
+:root {
+  --paper: #f2f6f7;
+  --grid: #d5e3e8;
+  --ink: #17324d;
+  --ink-soft: #5b7186;
+  --mark: #ffe45c;
+  --done: #2f7d5b;
+  --danger: #b3412f;
+  --font: "Bricolage Grotesque", system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #12202c;
+    --grid: #1e3243;
+    --ink: #e8f0f5;
+    --ink-soft: #94aabb;
+    --mark: #d9bd2e;
+    --done: #5fc59a;
+    --danger: #ff8d79;
+  }
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  font-family: var(--font);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 28px 28px;
+  display: flex;
+  justify-content: center;
+  padding: 48px 16px;
+}
+
+.sheet { width: 100%; max-width: 560px; align-self: flex-start; }
+
+h1 {
+  margin: 0 0 24px;
+  font-size: clamp(2.4rem, 8vw, 3.6rem);
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1;
+}
+
+.add { display: flex; gap: 8px; margin-bottom: 20px; }
+
+input[type="text"] {
+  flex: 1;
+  min-width: 0;
+  font: inherit;
+  color: var(--ink);
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 12px 14px;
+}
+input[type="text"]::placeholder { color: var(--ink-soft); }
+
+button { font: inherit; font-weight: 600; cursor: pointer; }
+
+.add button {
+  color: #17324d;
+  background: var(--mark);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+  padding: 12px 16px;
+}
+.add button:active { transform: translateY(1px); }
+
+:focus-visible { outline: 3px solid var(--done); outline-offset: 2px; }
+
+.list { list-style: none; margin: 0; padding: 0; }
+
+.item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 4px;
+  border-bottom: 2px solid var(--ink);
+  background: var(--paper);
+}
+.item form { margin: 0; display: flex; }
+
+.check {
+  position: relative;
+  width: 24px;
+  height: 24px;
+  flex: none;
+  padding: 0;
+  background: var(--paper);
+  border: 2px solid var(--ink);
+  border-radius: 4px;
+}
+.done .check { background: var(--done); border-color: var(--done); }
+.done .check::after {
+  content: "";
+  position: absolute;
+  left: 6px;
+  top: 1px;
+  width: 6px;
+  height: 12px;
+  border: solid var(--paper);
+  border-width: 0 3px 3px 0;
+  transform: rotate(45deg);
+}
+
+.text { flex: 1; overflow-wrap: anywhere; }
+
+/* Tugas yang selesai dicoret dengan garis tinta */
+.ink {
+  background-image: linear-gradient(var(--done), var(--done));
+  background-repeat: no-repeat;
+  background-position: 0 55%;
+  background-size: 0% 3px;
+}
+.done .ink { color: var(--ink-soft); background-size: 100% 3px; }
+
+.remove {
+  color: var(--danger);
+  background: none;
+  border: none;
+  padding: 6px 8px;
+  border-radius: 4px;
+}
+.remove:hover { text-decoration: underline; }
+
+.empty { margin: 8px 0; color: var(--ink-soft); }
+.count { margin: 16px 0 0; font-weight: 600; }
+
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
