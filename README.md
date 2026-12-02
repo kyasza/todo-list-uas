@@ -1,3 +1,9 @@
+KELOMPOK 4
+NAYLA ARTHA MEVIA SUMIA     F5212510009
+ZASKYA PUTRI SAFANDRA       F5212510023
+MEUTHIA SARI RUSDY          F5212510027
+NAILAH AFIFAH               F5212520034
+STEVALIA BINDI RAHMANIA     F5212520040
 # To-Do List (Project UAS)
 
 Aplikasi web To-Do List sederhana (Python + Flask) untuk Project UAS: DevOps, CI/CD dengan GitHub Actions, dan pengujian otomatis.
