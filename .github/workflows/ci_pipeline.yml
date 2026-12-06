@@ -27,7 +27,12 @@ jobs:
       - name: 4. Menjalankan pengujian otomatis (pytest)
         run: python -m pytest -v
 
-  # Deployment sederhana: aplikasi yang lolos tes dikemas dan disediakan untuk diunduh
+      - name: 5. Build check (sintaks benar dan aplikasi bisa dibuka)
+        run: |
+          python -m compileall -q app.py todo.py
+          python -c "import tempfile, os; from app import create_app; c = create_app(os.path.join(tempfile.mkdtemp(), 'ci.db')).test_client(); r = c.get('/'); assert r.status_code == 200, r.status_code; print('Build check OK')"
+
+  # Deployment sederhana: aplikasi yang lolos tes dikemas, diperiksa, lalu diunggah
   deploy:
     needs: build-and-test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
@@ -36,10 +41,23 @@ jobs:
       - name: 1. Mengambil kode dari repositori (Checkout)
         uses: actions/checkout@v4
 
-      - name: 2. Mengemas aplikasi
-        run: zip -r todo-list-app.zip app.py todo.py templates static requirements.txt
+      - name: 2. Menyiapkan Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
 
-      - name: 3. Mengunggah hasil kemasan (artifact)
+      - name: 3. Mengemas aplikasi
+        run: zip -r todo-list-app.zip app.py todo.py templates static requirements.txt README.md
+
+      - name: 4. Memeriksa hasil kemasan (ekstrak lalu smoke test)
+        run: |
+          mkdir deploy-check
+          unzip -q todo-list-app.zip -d deploy-check
+          cd deploy-check
+          pip install -r requirements.txt
+          python -c "import tempfile, os; from app import create_app; c = create_app(os.path.join(tempfile.mkdtemp(), 'deploy.db')).test_client(); r = c.get('/'); assert r.status_code == 200, r.status_code; print('Smoke test kemasan OK')"
+
+      - name: 5. Mengunggah hasil kemasan (artifact)
         uses: actions/upload-artifact@v4
         with:
           name: todo-list-app
