@@ -1,0 +1,37 @@
+{# Isi panel notifikasi. Dipakai base.html dan /notifications/panel #}
+<div class="notif-inner" data-unread="{{ unread_count }}">
+  <div class="notif-head">
+    <h2>Notifikasi</h2>
+    {% if unread_count %}
+      <form method="post" action="{{ url_for('notif_read_all') }}">
+        <button type="submit" class="notif-link">Tandai semua dibaca</button>
+      </form>
+    {% endif %}
+  </div>
+
+  {% if notifs %}
+    <ul class="notif-list">
+      {% for n in notifs %}
+        <li class="notif-item notif-{{ n.kind }} {{ 'is-read' if n.is_read }}"
+            {% if not n.is_read %}data-unread-item data-id="{{ n.id }}"
+            data-label="{{ n.label }}" data-title="{{ n.title }}"
+            data-message="{{ n.message }}"{% endif %}>
+          <div class="notif-top">
+            <span class="notif-tag">{{ n.label }}</span>
+            {% if not n.is_read %}<span class="notif-dot" title="Belum dibaca"></span>{% endif %}
+          </div>
+          <p class="notif-title">{{ n.title }}</p>
+          <p class="notif-info">Deadline: {{ n.deadline | tanggal }}</p>
+          <p class="notif-msg">{{ n.message }}</p>
+          {% if not n.is_read %}
+            <form method="post" action="{{ url_for('notif_read', notif_id=n.id) }}">
+              <button type="submit" class="notif-link">Tandai dibaca</button>
+            </form>
+          {% endif %}
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <p class="notif-empty">Tidak ada pengingat. Semua deadline aman.</p>
+  {% endif %}
+</div>

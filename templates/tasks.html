@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_task.html" import task_card %}
+{% block title %}Semua Tugas{% endblock %}
+{% block content %}
+  <section class="page-head page-head-row">
+    <div>
+      <h1>Semua Tugas</h1>
+      <p>Cari, filter, dan kelola seluruh tugasmu.</p>
+    </div>
+    <a href="{{ url_for('new_task') }}" class="btn btn-primary">+ Tambah Tugas</a>
+  </section>
+
+  <form method="get" action="{{ url_for('tasks') }}" class="card filters">
+    <input type="search" name="q" value="{{ q }}" placeholder="Cari judul tugas..." aria-label="Cari judul">
+    <select name="status" aria-label="Filter status">
+      <option value="">Semua status</option>
+      {% for s in statuses %}
+        <option value="{{ s }}" {{ 'selected' if status == s }}>{{ s }}</option>
+      {% endfor %}
+    </select>
+    <select name="priority" aria-label="Filter prioritas">
+      <option value="">Semua prioritas</option>
+      {% for p in priorities %}
+        <option value="{{ p }}" {{ 'selected' if priority == p }}>{{ p }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-primary">Terapkan</button>
+    <a href="{{ url_for('tasks') }}" class="btn btn-light">Reset</a>
+  </form>
+
+  {% if tasks %}
+    <ul class="task-list">
+      {% for t in tasks %}{{ task_card(t) }}{% endfor %}
+    </ul>
+  {% else %}
+    <div class="card empty">
+      {% if q or status or priority %}
+        Tidak ada tugas yang cocok dengan pencarian atau filter.
+      {% else %}
+        Belum ada tugas. Klik "Tambah Tugas" untuk memulai.
+      {% endif %}
+    </div>
+  {% endif %}
+{% endblock %}

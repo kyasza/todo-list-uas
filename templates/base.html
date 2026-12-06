@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}TugasKu{% endblock %} - TugasKu</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+{% set ep = request.endpoint %}
+<div class="app">
+
+  <aside class="sidebar">
+    <a class="brand" href="{{ url_for('index') }}">
+      <span class="brand-logo">T</span>
+      <span class="brand-name">TugasKu</span>
+    </a>
+    <nav class="nav" aria-label="Menu utama">
+      <a href="{{ url_for('index') }}" class="{{ 'active' if ep == 'index' }}">Dashboard</a>
+      <a href="{{ url_for('tasks') }}" class="{{ 'active' if ep == 'tasks' }}">Semua Tugas</a>
+      <a href="{{ url_for('priority') }}" class="{{ 'active' if ep == 'priority' }}">Tugas Prioritas</a>
+      <a href="{{ url_for('done') }}" class="{{ 'active' if ep == 'done' }}">Tugas Selesai</a>
+      <a href="{{ url_for('new_task') }}" class="{{ 'active' if ep in ('new_task', 'add', 'edit') }}">Tambah Tugas</a>
+    </nav>
+  </aside>
+
+  <div class="main">
+    <header class="header">
+      <form class="search" method="get" action="{{ url_for('tasks') }}" role="search">
+        <input type="search" name="q" value="{{ q_header }}" placeholder="Cari judul tugas..." aria-label="Cari judul tugas">
+        <button type="submit" class="btn btn-primary btn-small">Cari</button>
+      </form>
+      <div class="header-info">
+        <span class="date-chip">{{ tanggal_hari_ini }}</span>
+        <details class="notif" id="notif">
+          <summary class="bell" aria-label="Notifikasi">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/>
+              <path d="M13.7 21a2 2 0 0 1-3.4 0"/>
+            </svg>
+            <span class="notif-badge" id="notif-badge" {{ 'hidden' if not unread_count }}>{{ unread_count }}</span>
+          </summary>
+          <div class="notif-panel">
+            <div id="notif-body" data-url="{{ url_for('notif_panel') }}">{% include "_notifikasi.html" %}</div>
+            <div class="notif-foot">
+              <button type="button" class="notif-link" id="btn-browser-notif" hidden>Aktifkan notifikasi browser</button>
+            </div>
+          </div>
+        </details>
+        <span class="user">
+          <span class="avatar">{{ user_initial }}</span>
+          <span class="user-text"><strong>{{ user_name }}</strong><small>Pengguna</small></span>
+        </span>
+      </div>
+    </header>
+
+    <main class="content">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="alert alert-{{ category }}">{{ message }}</div>
+        {% endfor %}
+      {% endwith %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+<script>
+/* Menyegarkan notifikasi tiap 60 detik + notifikasi browser (jika diizinkan) */
+(function () {
+  var body = document.getElementById("notif-body");
+  var badge = document.getElementById("notif-badge");
+  var tombol = document.getElementById("btn-browser-notif");
+  var kotak = document.getElementById("notif");
+
+  function perbaruiBadge() {
+    var n = parseInt(body.firstElementChild.dataset.unread || "0", 10);
+    badge.textContent = n;
+    badge.hidden = n === 0;
+  }
+
+  function notifBrowser() {
+    if (!("Notification" in window) || Notification.permission !== "granted") return;
+    var sudah = [];
+    try { sudah = JSON.parse(localStorage.getItem("notif_sudah") || "[]"); } catch (e) {}
+    body.querySelectorAll("[data-unread-item]").forEach(function (li) {
+      if (sudah.indexOf(li.dataset.id) !== -1) return;
+      new Notification(li.dataset.label + ": " + li.dataset.title, { body: li.dataset.message });
+      sudah.push(li.dataset.id);
+    });
+    try { localStorage.setItem("notif_sudah", JSON.stringify(sudah)); } catch (e) {}
+  }
+
+  function segarkan() {
+    fetch(body.dataset.url)
+      .then(function (r) { return r.text(); })
+      .then(function (html) { body.innerHTML = html; perbaruiBadge(); notifBrowser(); })
+      .catch(function () {});
+  }
+
+  if ("Notification" in window && Notification.permission === "default") tombol.hidden = false;
+  tombol.addEventListener("click", function () {
+    Notification.requestPermission().then(function () {
+      tombol.hidden = true;
+      notifBrowser();
+    });
+  });
+
+  // Tutup panel saat klik di luar
+  document.addEventListener("click", function (e) {
+    if (kotak.open && !kotak.contains(e.target)) kotak.open = false;
+  });
+
+  notifBrowser();
+  setInterval(segarkan, 60000);
+})();
+</script>
+</body>
+</html>

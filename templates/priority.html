@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_task.html" import task_row %}
+{% block title %}Tugas Prioritas{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <h1>Tugas Prioritas</h1>
+    <p>Tugas dikelompokkan berdasarkan tingkat prioritas.</p>
+  </section>
+
+  <div class="grid-3">
+    {% for p, items in groups %}
+      <section class="card prio-col prio-col-{{ p | lower }}">
+        <div class="section-head">
+          <h2>Prioritas {{ p }}</h2>
+          <span class="count">{{ items | length }}</span>
+        </div>
+        {% if items %}
+          <ul class="row-list">
+            {% for t in items %}{{ task_row(t) }}{% endfor %}
+          </ul>
+        {% else %}
+          <p class="empty">Tidak ada tugas.</p>
+        {% endif %}
+      </section>
+    {% endfor %}
+  </div>
+{% endblock %}
