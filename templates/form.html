@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit Tugas' if edit_id else 'Tambah Tugas' }}{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <h1>{{ 'Edit Tugas' if edit_id else 'Tambah Tugas' }}</h1>
+    <p>Isi data tugas di bawah ini. Kolom bertanda * wajib diisi.</p>
+  </section>
+
+  <section class="card form-card">
+    <form method="post" action="{{ url_for('edit', todo_id=edit_id) if edit_id else url_for('add') }}">
+      <label for="title">Judul <span class="req">*</span></label>
+      <input type="text" id="title" name="title" maxlength="100"
+             value="{{ form.get('title', '') }}" placeholder="Contoh: Mengerjakan laporan UAS">
+      {% if errors.title %}<p class="error-text">{{ errors.title }}</p>{% endif %}
+
+      <label for="description">Deskripsi</label>
+      <textarea id="description" name="description" rows="4" maxlength="500"
+                placeholder="Catatan singkat tentang tugas ini">{{ form.get('description', '') }}</textarea>
+      {% if errors.description %}<p class="error-text">{{ errors.description }}</p>{% endif %}
+
+      <div class="row">
+        <div>
+          <label for="category">Kategori</label>
+          <input type="text" id="category" name="category" maxlength="30"
+                 value="{{ form.get('category', '') }}" placeholder="Contoh: Kuliah, Pribadi, Kerja">
+          {% if errors.category %}<p class="error-text">{{ errors.category }}</p>{% endif %}
+        </div>
+        <div>
+          <label for="priority">Prioritas</label>
+          <select id="priority" name="priority">
+            {% for p in priorities %}
+              <option value="{{ p }}" {{ 'selected' if form.get('priority', 'Sedang') == p }}>{{ p }}</option>
+            {% endfor %}
+          </select>
+          {% if errors.priority %}<p class="error-text">{{ errors.priority }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="row">
+        <div>
+          <label for="start_date">Tanggal Pengerjaan</label>
+          <input type="date" id="start_date" name="start_date" value="{{ form.get('start_date') or '' }}">
+          {% if errors.start_date %}<p class="error-text">{{ errors.start_date }}</p>{% endif %}
+        </div>
+        <div>
+          <label for="deadline">Deadline</label>
+          <input type="date" id="deadline" name="deadline" value="{{ form.get('deadline') or '' }}">
+          {% if errors.deadline %}<p class="error-text">{{ errors.deadline }}</p>{% endif %}
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn btn-primary">{{ 'Simpan Perubahan' if edit_id else 'Simpan Tugas' }}</button>
+        <a href="{{ url_for('tasks') }}" class="btn btn-light">Batal</a>
+      </div>
+    </form>
+  </section>
+{% endblock %}

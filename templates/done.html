@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% from "_task.html" import task_card %}
+{% block title %}Tugas Selesai{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <h1>Tugas Selesai</h1>
+    <p>Tugas yang sudah kamu selesaikan. Kamu bisa mengembalikannya jika belum benar-benar selesai.</p>
+  </section>
+
+  {% if tasks %}
+    <ul class="task-list">
+      {% for t in tasks %}{{ task_card(t) }}{% endfor %}
+    </ul>
+  {% else %}
+    <div class="card empty">Belum ada tugas yang selesai.</div>
+  {% endif %}
+{% endblock %}

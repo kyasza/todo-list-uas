@@ -1,48 +1,67 @@
-<!DOCTYPE html>
-<html lang="id">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Daftar Tugas</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
-</head>
-<body>
-  <main class="sheet">
-    <h1>Daftar Tugas</h1>
+{% extends "base.html" %}
+{% from "_task.html" import task_row %}
+{% block title %}Dashboard{% endblock %}
+{% block content %}
+  <section class="page-head">
+    <h1>{{ salam }}, {{ user_name }}!</h1>
+    <p>Berikut ringkasan tugasmu hari ini.</p>
+  </section>
 
-    <form class="add" action="{{ url_for('add') }}" method="post" autocomplete="off">
-      <label for="input" class="sr-only">Tugas baru</label>
-      <input id="input" name="text" type="text" maxlength="100" required autofocus
-             placeholder="Tulis tugas, misalnya: kumpulkan laporan UAS">
-      <button type="submit">Tambah tugas</button>
-    </form>
+  <section class="stats" aria-label="Ringkasan tugas">
+    <div class="card stat stat-total">
+      <span class="stat-label">Total Tugas</span>
+      <span class="stat-value" id="stat-total">{{ stats.total }}</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Selesai</span>
+      <span class="stat-value" id="stat-done">{{ stats.done }}</span>
+    </div>
+    <div class="card stat">
+      <span class="stat-label">Belum Selesai</span>
+      <span class="stat-value" id="stat-pending">{{ stats.pending }}</span>
+    </div>
+    <div class="card stat stat-overdue">
+      <span class="stat-label">Terlambat</span>
+      <span class="stat-value" id="stat-overdue">{{ stats.overdue }}</span>
+    </div>
+  </section>
 
-    <ul class="list">
-      {% for t in todos %}
-      <li class="item{% if t.done %} done{% endif %}">
-        <form action="{{ url_for('toggle', todo_id=t.id) }}" method="post">
-          <button type="submit" class="check"
-                  aria-pressed="{{ 'true' if t.done else 'false' }}"
-                  aria-label="Tandai selesai: {{ t.text }}"></button>
-        </form>
-        <span class="text"><span class="ink">{{ t.text }}</span></span>
-        <form action="{{ url_for('delete', todo_id=t.id) }}" method="post">
-          <button type="submit" class="remove" aria-label="Hapus tugas: {{ t.text }}">Hapus</button>
-        </form>
-      </li>
-      {% endfor %}
-    </ul>
+  <div class="grid-2">
+    <section class="card progress-card">
+      <h2>Penyelesaian Tugas</h2>
+      <div class="ring" style="--p: {{ stats.percent }}">
+        <span id="stat-percent">{{ stats.percent }}%</span>
+      </div>
+      <p class="muted">{{ stats.done }} dari {{ stats.total }} tugas selesai</p>
+    </section>
 
-    {% if not todos %}
-    <p class="empty">Belum ada tugas. Tulis satu di atas, lalu tekan Enter.</p>
+    <section class="card">
+      <h2>Ringkasan Prioritas</h2>
+      <p class="muted">Tugas yang belum selesai</p>
+      <ul class="prio-summary">
+        {% for p, n in summary.items() %}
+          <li>
+            <span class="badge prio-{{ p | lower }}">{{ p }}</span>
+            <span class="bar"><span style="width: {{ (n * 100 / stats.pending) | round | int if stats.pending else 0 }}%"></span></span>
+            <strong>{{ n }}</strong>
+          </li>
+        {% endfor %}
+      </ul>
+      <a href="{{ url_for('priority') }}" class="link">Lihat tugas prioritas</a>
+    </section>
+  </div>
+
+  <section class="card">
+    <div class="section-head">
+      <h2>Tugas Terbaru</h2>
+      <a href="{{ url_for('tasks') }}" class="link">Lihat semua</a>
+    </div>
+    {% if recent %}
+      <ul class="row-list">
+        {% for t in recent %}{{ task_row(t) }}{% endfor %}
+      </ul>
     {% else %}
-    <p class="count">
-      {% if remaining == 0 %}Semua tugas selesai.{% else %}{{ remaining }} tugas belum selesai{% endif %}
-    </p>
+      <p class="empty">Belum ada tugas. <a href="{{ url_for('new_task') }}" class="link">Tambah tugas pertamamu</a>.</p>
     {% endif %}
-  </main>
-</body>
-</html>
+  </section>
+{% endblock %}
