@@ -1,0 +1,46 @@
+{# Komponen yang dipakai ulang di beberapa halaman #}
+
+{% macro badges(t) %}
+  <span class="badge prio-{{ t.priority | lower }}">{{ t.priority }}</span>
+  <span class="badge {{ 'badge-done' if t.status == 'Selesai' else 'badge-pending' }}">{{ t.status }}</span>
+  {% if t.overdue %}<span class="badge badge-overdue">Terlambat</span>{% endif %}
+{% endmacro %}
+
+{# Kartu lengkap: deskripsi + tombol ubah status, edit, hapus #}
+{% macro task_card(t) %}
+  <li class="card task {{ 'is-done' if t.status == 'Selesai' }} {{ 'is-overdue' if t.overdue }}">
+    <div class="task-head">
+      <h3>{{ t.title }}</h3>
+      <div class="badges">{{ badges(t) }}</div>
+    </div>
+    {% if t.description %}<p class="desc">{{ t.description }}</p>{% endif %}
+    <p class="meta">
+      <span>Kategori: <strong>{{ t.category }}</strong></span>
+      <span>Mulai: {{ t.start_date | tanggal }}</span>
+      <span>Deadline: {{ t.deadline | tanggal }}</span>
+    </p>
+    <div class="task-actions">
+      <form method="post" action="{{ url_for('toggle', todo_id=t.id) }}">
+        <button type="submit" class="btn btn-small btn-primary">
+          {{ 'Kembalikan ke Belum Selesai' if t.status == 'Selesai' else 'Tandai Selesai' }}
+        </button>
+      </form>
+      <a href="{{ url_for('edit', todo_id=t.id) }}" class="btn btn-small btn-light">Edit</a>
+      <form method="post" action="{{ url_for('delete', todo_id=t.id) }}"
+            onsubmit="return confirm('Yakin ingin menghapus tugas ini?');">
+        <button type="submit" class="btn btn-small btn-danger">Hapus</button>
+      </form>
+    </div>
+  </li>
+{% endmacro %}
+
+{# Baris ringkas: judul, deadline, status #}
+{% macro task_row(t) %}
+  <li class="row-item {{ 'is-done' if t.status == 'Selesai' }}">
+    <div class="row-main">
+      <strong>{{ t.title }}</strong>
+      <small>Deadline: {{ t.deadline | tanggal }} &middot; {{ t.category }}</small>
+    </div>
+    <div class="badges">{{ badges(t) }}</div>
+  </li>
+{% endmacro %}
